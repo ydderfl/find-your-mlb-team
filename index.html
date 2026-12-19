@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find your MLB team</title>
-<meta name="claude:search" content="A 14-question baseball-lore quiz that matches you to one of the 30 Major League Baseball teams. Pick playoff scars, ballpark landmarks, food, mascots, songs, rivals and history, then get a ranked match report with team logos and a shareable result card. Similar to a team supporter diagnosis or which-team-should-I-root-for quiz.">
+<meta name="claude:search" content="A 13-question baseball quiz that matches you to one of the 30 Major League Baseball teams. Pick playoff scars, ballpark landmarks, food, mascots, songs, rivals and history, then get a ranked match report with team logos and a shareable result card. Similar to a team supporter diagnosis or which-team-should-I-root-for quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -37,7 +37,7 @@ button:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
 <section id="start">
   <div class="wrap">
     <h1>Find your MLB team</h1>
-    <p class="lede">14 questions. 30 teams. One you're stuck with till you die.</p>
+    <p class="lede">13 questions. 30 teams. One you're stuck with till you die.</p>
     <button class="btn" id="go">Start the quiz</button>
     <div class="wall" id="wall"></div>
     <small>Don't care about a question? Skip it. It won't count.</small>
@@ -58,7 +58,16 @@ button:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
 .scale button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font-weight:800;font-size:20px;font-family:Archivo}
 .opts{display:grid;gap:10px}
 .opts button{min-height:52px;text-align:left;padding:10px 16px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font-weight:600}
-.scale button.on,.opts button.on{background:var(--field);border-color:var(--field);color:#fff}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chips button{display:flex;gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:15px;line-height:1.2}
+.chips img{flex:none;width:30px;height:30px;object-fit:contain;background:#fff;border-radius:8px;padding:3px}
+.chips small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:2px}
+.logos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.logos button{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0}
+.logos img{width:70%;height:70%;object-fit:contain}
+.logos button.on{border-color:var(--clay);box-shadow:0 0 0 3px var(--clay)}
+.chips button.on small{color:#e8efe9}
+.scale button.on,.opts button.on,.chips button.on{background:var(--field);border-color:var(--field);color:#fff}
 .nav{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
 </style>
 <section id="quiz" hidden>
@@ -117,12 +126,23 @@ button:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
 .media a:focus-visible{outline:3px solid var(--clay)}
 .media i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:18px}
 .media b{display:block;font-size:15px}.media span{display:block;color:var(--mute);font-size:14px}
+.fam{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fam div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.fam b{display:block;font-family:Archivo;font-size:20px;line-height:1.15;margin:4px 0}.fam p{margin:0;color:var(--mute);font-size:14px}
+.fam .y,.rivals .y{font-size:13px;color:var(--mute);font-weight:600}
+.rivals{margin-top:12px}.rivals>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rivals span span,.rivals>div>span{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-weight:600;font-size:14px}
+.rivals img{width:28px;height:28px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
 .why div{grid-template-columns:1fr}.why .y{font-size:13px;color:var(--mute);font-weight:600}.why b{font-size:16px}.why p{color:var(--ink);font-size:15px;margin-top:4px}
 </style>
 <section id="result" hidden>
   <div class="hero" id="hero"></div>
   <div class="stripe" id="stripe"></div>
   <div class="wrap">
+    <div class="sec">
+      <h3>Your new family</h3>
+      <div id="family"></div>
+    </div>
     <div class="sec">
       <h3>Get to know them</h3>
       <div class="media" id="media"></div>
@@ -191,17 +211,73 @@ SF|San Francisco Giants|NL|West|1883|8|2014|Oracle Park|2000|0|#27251F|#FD5A1E|w
 
 const T = RAW.trim().split('\n').map(l=>{const f=l.split('|');return{ab:f[0],name:f[1],lg:f[2],div:f[3],founded:+f[4],ws:+f[5],last:f[6],park:f[7],parkYr:+f[8],roof:+f[9],c1:f[10],c2:f[11],fam:f[12],spend:+f[13],metro:+f[14],an:+f[15],masc:+f[16],story:f[17],logo:f[18],spring:f[19],pen:+f[20],riv:+f[21]}});
 
-const cl=x=>Math.max(0,Math.min(1,x));
-const SCALE={drought:t=>Math.min(1,Math.pow((2026-(+t.last||t.founded))/80,.6)),age:t=>(t.founded-1871)/(1998-1871),titles:t=>1-Math.log(1+t.ws)/Math.log(28)};
-const Q=[{"tag":"Home base","q":"Where do you want your team?","opts":[{"t":"East Coast","teams":"NYY BOS BAL TB TOR ATL MIA NYM PHI WSH"},{"t":"Middle of the map","teams":"CLE CWS DET KC MIN CHC CIN MIL PIT STL"},{"t":"Out West","teams":"HOU LAA ATH SEA TEX ARI COL LAD SD SF"},{"t":"Doesn't matter, I'll fly in","teams":"","skip":true}]},{"tag":"Pain","q":"What kind of pain can you live with?","opts":[{"t":"One strike from glory, then watching it slip away","teams":"TEX TOR CLE NYM NYY LAA","r":"Rangers one strike away twice in 2011. Blue Jays losing Game 7 in 2025. Cleveland in 2016. Beltrán looking at strike three in 2006. The Yankees blowing 3-0 in 2004. The Angels in 1986."},{"t":"Generations of losing, so the win means more","teams":"BOS CHC CWS PHI","r":"The Bambino, the Billy Goat, the Black Sox, and the Phillies, the losingest franchise in sports."},{"t":"Never had a parade. Hope is free.","teams":"SEA SD COL TB","r":"The Mariners, Padres, Rockies and Rays have never won a World Series."},{"t":"A bad call or a scandal you argue about at every Thanksgiving","teams":"STL BAL CIN HOU","r":"Denkinger's call in '85. A 12-year-old named Jeffrey Maier in '96. Pete Rose's ban. The 2017 trash cans."},{"t":"Cheap owners and seasons that die in July","teams":"PIT MIA KC DET ATH MIN","r":"Pittsburgh's 20 straight losing seasons. Marlins fire sales. The A's leaving Oakland. 119 losses in Detroit. The Twins' 18-game playoff skid. Kansas City before 2014."},{"t":"Pain? I've got a ring on my finger.","teams":"LAD ATL ARI SF MIL WSH","r":"Dodgers 2025, Brewers 2026, Braves 2021, Nationals 2019, the Giants' even years, the D-backs in 2001."}]},{"tag":"Ballpark","q":"What makes a ballpark perfect?","opts":[{"t":"Old walls and weird dimensions. Every fly ball is a coin flip.","teams":"BOS CHC NYY","r":"The Green Monster, the ivy at Wrigley and the short porch in the Bronx."},{"t":"Water somewhere near the action","teams":"SF ARI KC TB","r":"Splash hits into McCovey Cove, the pool at Chase Field, Kauffman's fountains and the ray tank at the Trop."},{"t":"The city skyline right behind the outfield","teams":"STL PIT CLE MIN WSH","r":"The Arch, the Clemente Bridge, the Cleveland skyline, Minnie and Paul, and D.C. right outside the gates."},{"t":"Old industrial brick built right into the stadium","teams":"BAL SD","r":"The B&O Warehouse at Camden Yards and the Western Metal Supply building at Petco."},{"t":"Rides and toys. Make it feel like a carnival.","teams":"DET HOU MIL ATL","r":"The Ferris wheel in Detroit, the train in Houston, Bernie's slide in Milwaukee and the Battery outside Truist."},{"t":"Big sky, heat and sunsets","teams":"LAD COL LAA ATH","r":"Sunsets over Chavez Ravine, Coors a mile up, the Big A's halo and a Sacramento summer."},{"t":"Roof closed, AC on, no rainouts","teams":"TOR SEA TEX MIA","r":"Rogers Centre, T-Mobile Park, Globe Life Field and loanDepot park all close the roof."},{"t":"Something that lights up or blows up when you go deep","teams":"CWS PHI NYM CIN","r":"The exploding scoreboard, the Liberty Bell, the Home Run Apple and the riverboat smokestacks."}]},{"tag":"Concessions","q":"What are you eating in the 4th?","opts":[{"t":"A hot dog. Mustard. Don't overthink it.","teams":"LAD BOS TEX CLE","r":"The Dodger Dog, the Fenway Frank, the 2-foot Boomstick and Cleveland's Bertman Ball Park Mustard."},{"t":"Garlic fries, and nobody's kissing you after","teams":"SF SEA","r":"Garlic fries are religion at Oracle Park and T-Mobile Park."},{"t":"A greasy local sandwich you can't get anywhere else","teams":"PHI PIT WSH","r":"The cheesesteak, a Primanti's with fries stuffed inside, and the half-smoke."},{"t":"Brats and a beer in the parking lot by 10am","teams":"MIL STL CHC CWS DET MIN","r":"Midwest tailgate country. Milwaukee's lots are the gold standard."},{"t":"Anything smoked low and slow","teams":"KC BAL HOU","r":"Kansas City barbecue, Boog's pit beef and Texas brisket."},{"t":"Something weird you'll brag about later","teams":"CIN COL","r":"Skyline Chili in Cincinnati and Rocky Mountain oysters at Coors. Look that one up."},{"t":"Something coastal. Flip-flops on.","teams":"MIA SD TB","r":"Cuban sandwiches in Miami and Tampa, fish tacos in San Diego."},{"t":"Nothing. I came to watch baseball.","teams":"NYY NYM TOR ATL LAA ATH ARI","r":"No one food owns these parks. You're there for the game."}]},{"tag":"October","q":"Pick the moment you'd relive forever.","opts":[{"t":"One swing, walk-off, World Series","teams":"PIT TOR LAD MIN ARI","r":"Maz in 1960, Joe Carter in 1993, Gibson in 1988, Kirby in Game 6 of 1991, Gonzo's bloop in 2001."},{"t":"Breaking a curse older than your grandpa","teams":"BOS CHC CWS","r":"Boston in 2004, the North Side in 2016, the South Side in 2005."},{"t":"The first one. Ever.","teams":"MIL TEX WSH","r":"Brewers 2026, Rangers 2023, Nationals 2019."},{"t":"Winning so much it gets boring","teams":"NYY ATH SF CIN HOU","r":"27 rings in the Bronx, the A's three-peat in the 70s, the Giants' even years, the Big Red Machine, Houston's run."},{"t":"A record night the whole country stayed up for","teams":"BAL ATL SD","r":"Ripken's 2,131, Aaron's 715 and Gwynn hitting .394 in '94."},{"t":"Nobody believed in us and we did it anyway","teams":"NYM TB SEA KC MIA COL","r":"The '69 Miracle Mets, the 2008 Rays, '95 Refuse to Lose in Seattle, the 2015 Royals, the 2003 Marlins, Rocktober 2007."},{"t":"A whole city losing its mind in October","teams":"STL PHI LAA DET CLE","r":"Freese in 2011, Red October in Philly, the Rally Monkey in 2002, the '84 Tigers, the sold-out Jake in the 90s."}]},{"tag":"Front office","q":"How should your owner run things?","opts":[{"t":"Buy every star. Payroll is a suggestion.","teams":"NYY LAD NYM PHI","r":"The Yankees, Dodgers, Mets and Phillies spend like there's no tomorrow."},{"t":"Nerds with spreadsheets, cheap and smarter than everybody","teams":"TB ATH CLE MIL","r":"The Rays, A's, Guardians and Brewers built whole identities on doing more with less."},{"t":"Draft kids and watch them grow up","teams":"BAL PIT KC DET SEA ARI","r":"Baltimore, Pittsburgh, Kansas City, Detroit, Seattle and Arizona live and die by the farm."},{"t":"Old-school fundamentals and loyalty to the jersey","teams":"STL CIN MIN ATL CHC SF","r":"The Cardinal Way, Reds tradition, Twins lifers, the Braves' homegrown core, Wrigley loyalty and Giants legends."},{"t":"Blockbuster trades. Go for it now.","teams":"SD TOR TEX HOU BOS LAA","r":"San Diego, Toronto, Texas, Houston, Boston and Anaheim love a big swing."},{"t":"Tear it down and trust the process","teams":"CWS COL WSH MIA","r":"The White Sox, Rockies, Nationals and Marlins are deep in a rebuild."}]},{"tag":"Rivals","q":"What kind of rivalry do you need?","opts":[{"t":"A hundred-year blood feud with its own history books","teams":"BOS NYY SF LAD STL CHC","r":"Red Sox and Yankees. Giants and Dodgers. Cubs and Cardinals."},{"t":"Underdog punching up at a rich neighbor","teams":"NYM SD ARI COL LAA TB","r":"The Mets in the Yankees' city, the NL West chasing the Dodgers, the Angels on the Freeway, the Rays in a payroll war they can't win."},{"t":"Ugly division grudges, benches clearing","teams":"PHI ATL WSH MIA BAL TOR","r":"The NL East cage match and the AL East chase."},{"t":"A war for your own state or city","teams":"CWS HOU TEX KC CIN CLE","r":"The Crosstown Classic, the Lone Star Series, the I-70 Series, the Ohio Cup."},{"t":"Low-key regional beef, nothing crazy","teams":"PIT DET MIN SEA ATH MIL","r":"These fanbases save the real hate for football."}]},{"tag":"Game day","q":"Pick your mascot energy.","opts":[{"t":"An icon more famous than half the roster","teams":"PHI NYM","r":"The Phillie Phanatic and Mr. Met."},{"t":"Costumed things sprinting in the middle of the game","teams":"MIL WSH PIT","r":"The Racing Sausages, the Racing Presidents and the Pierogies."},{"t":"A classic animal that hugs kids","teams":"BAL STL SEA MIN DET","r":"The Oriole Bird, Fredbird, the Mariner Moose, TC Bear and Paws."},{"t":"Something weird and nobody knows what it is","teams":"SD SF CIN COL HOU KC","r":"The Swinging Friar, Lou Seal, Gapper, Dinger, Orbit and Sluggerrr."},{"t":"A big fuzzy ball of chaos","teams":"BOS CLE MIA CWS TB ATL","r":"Wally, Slider, Billy the Marlin, Southpaw, Raymond and Blooper."},{"t":"Low-key. Does the job, nobody buys the plush.","teams":"TOR CHC TEX ATH ARI","r":"Ace, Clark, Captain, Stomper and D. Baxter."},{"t":"No mascot. Baseball is serious.","teams":"NYY LAD LAA","r":"The Yankees, Dodgers and Angels don't have an official mascot. The Rally Monkey doesn't count."}]},{"tag":"Game day","q":"What's the stadium soundtrack?","opts":[{"t":"A classic your parents know every word to","teams":"BOS NYY LAD","r":"Sweet Caroline, New York, New York and I Love L.A."},{"t":"A beer-hall singalong, arm around a stranger","teams":"CHC MIL CWS","r":"Go Cubs Go, Roll Out the Barrel and Na Na Hey Hey."},{"t":"A random song the team turned into a playoff superstition","teams":"SF PHI WSH","r":"Journey's Lights, Dancing On My Own and, yes, Baby Shark."},{"t":"A goofy feel-good song from the 70s or 80s","teams":"PIT BAL TOR","r":"We Are Family, Thank God I'm a Country Boy and OK Blue Jays."},{"t":"Something menacing, or a chant that shakes the upper deck","teams":"SD ATL NYM","r":"Hells Bells for the closer, the chop in Atlanta and Let's Go Mets."},{"t":"Just the organ. Keep it pure.","teams":"TB CLE DET KC MIN HOU LAA ATH SEA TEX MIA CIN STL ARI COL","r":"No one song owns these parks. The organist runs the show."}]},{"tag":"The fit","q":"What colors are on your fitted?","opts":[{"t":"Navy and white, keep it classic","teams":"NYY MIN CLE","r":"The Yankees, Twins and Guardians."},{"t":"Red, head to toe","teams":"BOS STL CIN PHI WSH LAA ATL","r":"The Red Sox, Cardinals, Reds, Phillies, Nationals, Angels and Braves."},{"t":"Royal blue","teams":"LAD CHC KC TOR TEX TB","r":"The Dodgers, Cubs, Royals, Blue Jays, Rangers and Rays."},{"t":"Orange with black or navy","teams":"SF BAL HOU NYM DET","r":"The Giants, Orioles, Astros, Mets and Tigers."},{"t":"Black with silver, gold or purple","teams":"CWS PIT COL","r":"The White Sox, Pirates and Rockies."},{"t":"Green or teal","teams":"ATH SEA MIA","r":"The A's, Mariners and Marlins."},{"t":"Brown, sand, or navy and gold","teams":"SD ARI MIL","r":"The Padres, D-backs and Brewers."}]},{"tag":"The fanbase","q":"Who are your people?","opts":[{"t":"Fans in every city, every airport, everywhere","teams":"NYY LAD BOS CHC STL ATL","r":"The Yankees, Dodgers, Red Sox, Cubs, Cardinals and Braves have fans in every corner of the country."},{"t":"A whole region riding with you","teams":"TOR SEA COL SF","r":"All of Canada, the Pacific Northwest, the Rockies and the Bay."},{"t":"Small town, everybody knows everybody","teams":"MIL KC PIT CIN CLE MIN","r":"Milwaukee, Kansas City, Pittsburgh, Cincinnati, Cleveland and the Twin Cities."},{"t":"The other team in a big city, chip on the shoulder","teams":"NYM CWS LAA ATH","r":"Queens, the South Side, Anaheim and the A's, who used to share the Bay."},{"t":"Sunshine, beaches and a lot of transplants","teams":"MIA TB ARI SD TEX HOU","r":"Miami, Tampa, Phoenix, San Diego, Dallas and Houston."},{"t":"Rust Belt tough. Booing is how we show love.","teams":"PHI BAL DET WSH","r":"Philly, Baltimore, Detroit and D.C."}]},{"tag":"History","q":"How long can you wait for a parade?","type":"scale","l":"Gimme one this decade","r":"Decades. Maybe forever.","key":"drought"},{"tag":"History","q":"How old should the franchise be?","type":"scale","l":"1800s roots, ghosts in the walls","r":"Expansion era, still writing it","key":"age"},{"tag":"History","q":"How full should the trophy case be?","type":"scale","l":"Double-digit rings","r":"Empty and hungry","key":"titles"}];
-Q.forEach(q=>{if(q.type==='scale'){q.val=SCALE[q.key];q.why=q.tag}else{q.type='opt';q.opts.forEach(o=>o.set=o.teams?o.teams.split(' '):[]);q.skipIdx=q.opts.findIndex(o=>o.skip);if(q.skipIdx<0)delete q.skipIdx;q.why=q.tag}});
-let S={step:-1,ans:Array(Q.length).fill(null)};
+// Shared scoring engine v2: every answer scores all 30 teams by distance on hidden traits.
+function makeEngine(D){
+  const T=D.T,NUM=D.NUM,ST=D.STATS,ED=D.EDIT,lo=Math.log;
+  const cl=x=>Math.max(0,Math.min(1,x));
+  const raw={
+    TRAD:t=>0.5*((1998-t.founded)/(1998-1871))+0.5*(lo(1+t.ws)/lo(28)),
+    PAIN:t=>Math.min(1,Math.pow((2026-(+t.last||t.founded))/80,.6)),
+    MONEY:t=>NUM[t.ab][1],
+    BIG:t=>lo(NUM[t.ab][2]),
+    NOW:t=>NUM[t.ab][0],
+    POWER:t=>ST[t.ab][0],
+    SPEED:t=>ST[t.ab][1],
+    RUNS:t=>ST[t.ab][2]+ST[t.ab][3],
+    ARMS:t=>ST[t.ab][4],
+    DEF:t=>ST[t.ab][5],
+    SLUG:t=>ST[t.ab][0]/186-ST[t.ab][1]/109,
+    NERD:t=>(t.an-1)/4,
+    GRIT:t=>ED.GRIT[t.ab],
+    SUN:t=>ED.SUN[t.ab],
+    ROOF:t=>t.roof
+  };
+  // min-max every trait across the 30 teams so 0 = lowest in MLB, 1 = highest
+  const V={};
+  for(const k in raw){const v=T.map(raw[k]),mn=Math.min(...v),mx=Math.max(...v);T.forEach((t,i)=>{(V[t.ab]||(V[t.ab]={}))[k]=mx>mn?(v[i]-mn)/(mx-mn):0})}
+  const Q=D.Q.map(q=>{
+    if(q.type==='scale')return q;
+    const opts=q.opts.map(o=>({...o,set:o.teams!==undefined?(o.teams?o.teams.split(' '):[]):null}));
+    const s=opts.findIndex(o=>o.skip);return{...q,type:'opt',opts,skipIdx:s<0?undefined:s};
+  });
+  function counts(q,a){return !(a===null||a===undefined||a==='skip'||(q.type==='opt'&&a===q.skipIdx))}
+  function fit(q,t,a){
+    const v=V[t.ab];
+    if(q.type==='scale')return 1-Math.abs((a-1)/4-(q.flip?1-v[q.key]:v[q.key]));
+    const o=q.opts[a];
+    if(o.set)return o.set.includes(t.ab)?1:0;
+    const ks=Object.keys(o.w);return 1-ks.reduce((s,k)=>s+Math.abs(o.w[k]-v[k]),0)/ks.length;
+  }
+  const W=q=>q.weight||1;
+  function rawScore(t,ans){let s=0,n=0;const parts=[];
+    Q.forEach((q,i)=>{const a=ans[i];if(!counts(q,a))return;const f=fit(q,t,a);s+=f*W(q);n+=W(q);parts.push({q,a,f,i})});return{s:n?s/n:0,n,parts}}
+  // Calibration: middle-of-the-road teams would almost never win against extreme ones, so each
+  // team's score is centred on what it averages against random answers. Deterministic seed.
+  const CAL={};{let sd=97;const r=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;const acc=Object.fromEntries(T.map(t=>[t.ab,[0,0]]));
+    for(let k=0;k<1500;k++){const ans=Q.map(q=>q.type==='scale'?1+Math.floor(r()*5):Math.floor(r()*q.opts.length));
+      T.forEach(t=>{const v=rawScore(t,ans).s;acc[t.ab][0]+=v;acc[t.ab][1]+=v*v})}
+    let MU=0,SG=0;T.forEach(t=>{const[a,b]=acc[t.ab],m=a/1500;CAL[t.ab]=[m,Math.sqrt(Math.max(1e-6,b/1500-m*m))];MU+=m;SG+=CAL[t.ab][1]});MU/=T.length;SG/=T.length;CAL.__=[MU,SG]}
+  function score(S){
+    const[MU,SG]=CAL.__;
+    return T.map(t=>{const r=rawScore(t,S.ans);const[m,sg]=CAL[t.ab];const c=r.n?MU+(r.s-m)*SG/sg:0;
+      return{t,score:r.n?Math.round(Math.max(0,Math.min(1,c))*1000)/10:0,raw:r.s,parts:r.parts}}).sort((x,y)=>y.score-x.score||x.t.name.localeCompare(y.t.name));
+  }
+  return{Q,V,fit,score,counts};
+}
+
+
+const NUM={"NYY":[93,325.8,20.11],"BOS":[87,256.1,5.03],"BAL":[79,200.1,2.86],"TB":[98,105.2,3.42],"TOR":[79,301.1,7.1],"CLE":[85,94.7,2.17],"CWS":[84,105.2,9.43],"DET":[76,236.7,4.39],"KC":[69,181.9,2.27],"MIN":[77,119.2,3.79],"HOU":[81,228.2,7.9],"LAA":[62,187.0,12.84],"ATH":[64,131.9,2.48],"SEA":[76,181.2,4.16],"TEX":[80,200.1,8.48],"ATL":[94,233.9,6.48],"MIA":[80,78.1,6.39],"NYM":[74,368.7,20.11],"PHI":[88,311.2,6.33],"WSH":[77,102.4,6.47],"CHC":[89,240.9,9.43],"CIN":[75,146.7,2.31],"MIL":[103,129.1,1.58],"PIT":[82,120.7,2.42],"STL":[77,119.8,2.81],"ARI":[86,186.3,5.23],"COL":[58,105.3,3.09],"LAD":[100,396.0,12.84],"SD":[91,262.1,3.28],"SF":[65,222.4,4.63]},PLAYERS={"NYY":["Derek Jeter","Aaron Judge","George Lombard Jr.","SS"],"BOS":["David Ortiz","Roman Anthony","Franklin Arias","SS"],"BAL":["Cal Ripken Jr.","Gunnar Henderson","Samuel Basallo","C"],"TB":["Evan Longoria","Junior Caminero","Caden Bodine","C"],"TOR":["Joe Carter","Vladimir Guerrero Jr.","Trey Yesavage","RHP"],"CLE":["Jim Thome","José Ramírez","Ralphy Velazquez","1B"],"CWS":["Frank Thomas","Munetaka Murakami","Braden Montgomery","OF"],"DET":["Miguel Cabrera","Riley Greene","Kevin McGonigle","SS"],"KC":["George Brett","Bobby Witt Jr.","Carter Jensen","C"],"MIN":["Kirby Puckett","Byron Buxton","Walker Jenkins","OF"],"HOU":["Craig Biggio","Yordan Alvarez","Brice Matthews","2B"],"LAA":["Tim Salmon","Mike Trout","Nelson Rada","OF"],"ATH":["Rickey Henderson","Nick Kurtz","Leo De Vries","SS"],"SEA":["Ken Griffey Jr.","Julio Rodríguez","Kade Anderson","LHP"],"TEX":["Adrián Beltré","Corey Seager","Sebastian Walcott","SS"],"ATL":["Hank Aaron","Ronald Acuña Jr.","Owen Murphy","RHP"],"MIA":["Jeff Conine","Sandy Alcantara","Cam Cannarella","OF"],"NYM":["Tom Seaver","Juan Soto","Carson Benge","OF"],"PHI":["Mike Schmidt","Bryce Harper","Aidan Miller","3B"],"WSH":["Ryan Zimmerman","James Wood","Eli Willits","SS"],"CHC":["Ernie Banks","Pete Crow-Armstrong","Owen Ayers","C"],"CIN":["Johnny Bench","Elly De La Cruz","Sal Stewart","1B"],"MIL":["Robin Yount","Jackson Chourio","Jesús Made","SS"],"PIT":["Roberto Clemente","Paul Skenes","Konnor Griffin","SS"],"STL":["Stan Musial","Alec Burleson","JJ Wetherholt","2B"],"ARI":["Luis Gonzalez","Ketel Marte","Demetrio Crisantes","2B"],"COL":["Todd Helton","Hunter Goodman","Charlie Condon","OF"],"LAD":["Sandy Koufax","Shohei Ohtani","Josue De Paula","OF"],"SD":["Tony Gwynn","Fernando Tatis Jr.","Ethan Salas","C"],"SF":["Willie Mays","Rafael Devers","Bryce Eldridge","1B"]},HATES={"NYY":["BOS","HOU"],"BOS":["NYY","TB"],"BAL":["NYY","WSH"],"TB":["NYY","MIA"],"TOR":["NYY","SEA"],"CLE":["DET","MIN"],"CWS":["CHC"],"DET":["CLE"],"KC":["STL"],"MIN":["CWS"],"HOU":["TEX"],"LAA":["LAD"],"ATH":["SF","HOU"],"SEA":["HOU","TOR"],"TEX":["HOU"],"ATL":["NYM","PHI"],"MIA":["ATL","TB"],"NYM":["NYY","PHI","ATL"],"PHI":["NYM","ATL"],"WSH":["PHI","BAL"],"CHC":["STL","CWS","MIL"],"CIN":["STL","PIT"],"MIL":["CHC"],"PIT":["CIN"],"STL":["CHC","KC"],"ARI":["LAD","COL"],"COL":["LAD","ARI"],"LAD":["SF","SD","HOU","LAA"],"SD":["LAD"],"SF":["LAD","ATH"]},STATS={"NYY":[223,153,739,601,1450,22],"BOS":[163,107,689,611,1398,47],"BAL":[199,78,718,739,1305,7],"TB":[169,164,736,650,1322,33],"TOR":[152,75,648,694,1410,33],"CLE":[162,146,678,667,1530,11],"CWS":[211,93,776,720,1337,-23],"DET":[181,58,723,652,1312,-4],"KC":[170,130,690,810,1173,15],"MIN":[187,91,739,797,1381,-42],"HOU":[226,50,734,766,1411,-25],"LAA":[154,93,655,752,1439,-43],"ATH":[194,91,699,937,1356,-46],"SEA":[182,114,664,722,1392,-60],"TEX":[183,78,673,719,1337,-24],"ATL":[204,83,742,626,1350,57],"MIA":[168,163,715,712,1323,-20],"NYM":[204,83,699,731,1450,26],"PHI":[182,105,713,698,1577,-48],"WSH":[210,178,821,815,1283,6],"CHC":[220,114,850,703,1260,84],"CIN":[213,112,666,826,1293,-51],"MIL":[154,162,832,618,1544,55],"PIT":[186,132,767,739,1496,-16],"STL":[167,100,720,749,1278,-2],"ARI":[166,103,739,730,1140,26],"COL":[180,109,752,944,1113,-47],"LAD":[204,72,801,600,1521,12],"SD":[183,164,722,681,1315,2],"SF":[178,88,669,760,1204,4]},EDIT={"GRIT":{"NYY":0.3,"BOS":0.6,"BAL":0.9,"TB":0.4,"TOR":0.5,"CLE":0.9,"CWS":0.9,"DET":1,"KC":0.7,"MIN":0.6,"HOU":0.5,"LAA":0.2,"ATH":0.6,"SEA":0.4,"TEX":0.6,"ATL":0.4,"MIA":0.1,"NYM":0.6,"PHI":1,"WSH":0.4,"CHC":0.5,"CIN":0.8,"MIL":0.9,"PIT":1,"STL":0.7,"ARI":0.3,"COL":0.5,"LAD":0.1,"SD":0.2,"SF":0.3},"SUN":{"NYY":0.3,"BOS":0.2,"BAL":0.4,"TB":1,"TOR":0.1,"CLE":0.1,"CWS":0.2,"DET":0.1,"KC":0.4,"MIN":0,"HOU":0.9,"LAA":1,"ATH":0.8,"SEA":0.1,"TEX":0.9,"ATL":0.8,"MIA":1,"NYM":0.3,"PHI":0.3,"WSH":0.4,"CHC":0.2,"CIN":0.3,"MIL":0.1,"PIT":0.2,"STL":0.4,"ARI":1,"COL":0.4,"LAD":1,"SD":1,"SF":0.5}};
+const E=makeEngine({T,Q:[{"tag":"Home base","q":"Where do you want your team?","opts":[{"t":"East Coast","teams":"NYY BOS BAL TB TOR ATL MIA NYM PHI WSH"},{"t":"Middle of the map","teams":"CLE CWS DET KC MIN CHC CIN MIL PIT STL"},{"t":"Out West","teams":"HOU LAA ATH SEA TEX ARI COL LAD SD SF"},{"t":"Doesn't matter, I'll fly in","teams":"","skip":true}],"weight":0.5},{"tag":"The game","q":"What gets you out of your seat?","opts":[{"t":"A 450-foot moonshot","w":{"POWER":1}},{"t":"A guy stealing second, then third","w":{"SPEED":1}},{"t":"Strike three on a 100 mph heater","w":{"ARMS":1}},{"t":"A 12-pitch at-bat that ends in a walk","w":{"NERD":1,"POWER":0.4}}]},{"tag":"Life","q":"Pick your Saturday before first pitch.","opts":[{"t":"Tailgating in a parking lot at 10am","w":{"GRIT":1,"SUN":0.2}},{"t":"Beach all day, night game after","w":{"SUN":1,"GRIT":0.2}},{"t":"A bar that's been pouring since your grandpa's day","w":{"TRAD":1,"GRIT":0.7}},{"t":"Rooftop, fit on, see and be seen","w":{"BIG":1,"GRIT":0}}]},{"tag":"The game","q":"Long ball or small ball?","type":"scale","l":"Sit back and wait for the three-run homer","r":"Bunt, steal, take the extra base","key":"SLUG","flip":true},{"tag":"The game","q":"What's the perfect final score?","opts":[{"t":"2-1. Pitchers' duel, every pitch matters.","w":{"RUNS":0,"ARMS":0.8,"DEF":0.7}},{"t":"5-4. Back and forth, lead changes late.","w":{"RUNS":0.5}},{"t":"11-9. Nobody can get anybody out.","w":{"RUNS":1,"POWER":0.8}}]},{"tag":"Fan life","q":"Down five in the 7th. What do you do?","opts":[{"t":"Stay till the last out. I've seen worse.","w":{"PAIN":1,"GRIT":0.8}},{"t":"Already in the car. Traffic's brutal.","w":{"BIG":1,"SUN":0.7}},{"t":"Boo. Loud. They need to hear it.","w":{"GRIT":1,"MONEY":0.7}},{"t":"Check the win probability on my phone","w":{"NERD":1}}]},{"tag":"The game","q":"How much do you care about defense?","type":"scale","l":"Gold Gloves everywhere, every run saved","r":"Just hit. I'll live with the errors.","key":"DEF","flip":true},{"tag":"History","q":"How long can you wait for a parade?","type":"scale","l":"Give me one this decade","r":"Decades. Maybe forever.","key":"PAIN"},{"tag":"Life","q":"What are you driving to the game?","opts":[{"t":"A pickup with a cooler in the bed","w":{"GRIT":1,"BIG":0.2}},{"t":"Whatever's paid off","w":{"MONEY":0,"GRIT":0.7}},{"t":"Nothing. Train, bus or my own two feet.","w":{"BIG":1,"SUN":0.2}},{"t":"Something with the top down","w":{"SUN":1,"MONEY":0.8}}]},{"tag":"The game","q":"How do you feel about strikeouts?","type":"scale","l":"Punch 'em all. I want a K parade.","r":"Put it in play and let the gloves work","key":"ARMS","flip":true},{"tag":"Clubhouse","q":"Which teammate are you?","opts":[{"t":"The superstar. Give me the ball.","w":{"MONEY":1,"NOW":0.8}},{"t":"The film-room nerd with a spreadsheet","w":{"NERD":1,"MONEY":0.3}},{"t":"The grinder who plays through anything","w":{"GRIT":1,"PAIN":0.6}},{"t":"The kid nobody's heard of yet","w":{"NOW":0.3,"MONEY":0.1,"TRAD":0.2}}]},{"tag":"Game day","q":"What's the weather at your perfect game?","opts":[{"t":"85 and sunny, sunscreen on","w":{"SUN":1,"ROOF":0}},{"t":"Crisp October night, hoodie on","w":{"SUN":0,"TRAD":0.7}},{"t":"Don't care. Close the roof, crank the AC.","w":{"ROOF":1,"SUN":0.8}}]},{"tag":"Front office","q":"Spreadsheets or gut feel?","type":"scale","l":"Trust the data, every decision","r":"Old-school baseball men, trust your eyes","key":"NERD","flip":true}],NUM,STATS,EDIT});
+const Q=E.Q;Q.forEach(q=>q.why=q.tag);
+const byAb=Object.fromEntries(T.map(t=>[t.ab,t]));
+const newPool=()=>{const a=T.map(t=>t.ab);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,10)};
+let S={step:-1,ans:Array(Q.length).fill(null),pool:newPool()};
 const $=id=>document.getElementById(id);
 
 $('wall').innerHTML=T.map(t=>`<div><img src="${LOGO[t.ab]}" alt="${t.name}"></div>`).join('');
 
 function show(id){['start','quiz','result'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)}
-function answered(){return S.ans.filter((a,i)=>a!==null&&a!=='skip'&&a!==Q[i].skipIdx).length}
+function answered(){return S.ans.filter((a,i)=>E.counts(Q[i],a)).length}
 
 function renderQ(){
   const q=Q[S.step],a=S.ans[S.step];
@@ -226,19 +302,33 @@ $('qcard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('go').onclick=()=>{S.step=0;show('quiz');renderQ()};
 $('back').onclick=()=>{if(S.step===0){S.step=-1;show('start');save()}else{S.step--;renderQ()}};
 $('skip').onclick=()=>{S.ans[S.step]='skip';next()};
-$('again').onclick=()=>{S={step:0,ans:Array(Q.length).fill(null)};show('quiz');renderQ()};
+$('again').onclick=()=>{S={step:0,ans:Array(Q.length).fill(null),pool:newPool()};show('quiz');renderQ()};
 
-function fitOf(q,t,a){
-  if(q.type==='scale'){const u=(a-1)/4;return 1-Math.abs(u-cl(q.val(t)))}
-  return q.opts[a].set.includes(t.ab)?1:0;
+function answerText(q,a){
+  if(q.type==='scale')return a<=2?q.l:a>=4?q.r:'Right down the middle';
+  return q.opts[a].t;
 }
-function answerText(q,a){return q.type==='scale'?(a<=2?q.l:a>=4?q.r:'Right down the middle'):q.opts[a].t}
-
-function score(){
-  return T.map(t=>{let s=0,n=0;const parts=[];
-    Q.forEach((q,i)=>{const a=S.ans[i];if(a===null||a==='skip'||a===q.skipIdx)return;const f=fitOf(q,t,a);s+=f;n++;parts.push({q,a,f})});
-    return{t,score:n?Math.round(s/n*1000)/10:0,parts}}).sort((x,y)=>y.score-x.score||x.t.name.localeCompare(y.t.name));
-}
+const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
+function rankOf(ab,f,desc=true){const v=T.map(t=>f(t.ab));const me=f(ab);return 1+v.filter(x=>desc?x>me:x<me).length}
+const FACT={
+  POWER:ab=>`Hit ${STATS[ab][0]} homers in 2026, ${ord(rankOf(ab,x=>STATS[x][0]))} in MLB.`,
+  SPEED:ab=>`Stole ${STATS[ab][1]} bases in 2026, ${ord(rankOf(ab,x=>STATS[x][1]))} in MLB.`,
+  SLUG:ab=>`${STATS[ab][0]} homers and ${STATS[ab][1]} steals in 2026.`,
+  ARMS:ab=>`Their pitchers struck out ${STATS[ab][4].toLocaleString()} hitters in 2026, ${ord(rankOf(ab,x=>STATS[x][4]))} in MLB.`,
+  DEF:ab=>`${STATS[ab][5]>0?'+':''}${STATS[ab][5]} Defensive Runs Saved in 2026, ${ord(rankOf(ab,x=>STATS[x][5]))} in MLB.`,
+  RUNS:ab=>`Their games averaged ${((STATS[ab][2]+STATS[ab][3])/162).toFixed(1)} total runs in 2026.`,
+  PAIN:ab=>{const t=byAb[ab];return t.last?`Last parade: ${t.last}.`:`Never won a World Series. Founded ${t.founded}.`},
+  TRAD:ab=>`Founded ${byAb[ab].founded}, ${byAb[ab].ws} World Series titles.`,
+  MONEY:ab=>`$${Math.round(NUM[ab][1])}M payroll in 2026, ${ord(rankOf(ab,x=>NUM[x][1]))} in MLB.`,
+  BIG:ab=>`One of the ${rankOf(ab,x=>NUM[x][2])<=10?'biggest':'smaller'} markets in baseball.`,
+  NOW:ab=>`Went ${NUM[ab][0]}-${162-NUM[ab][0]} in 2026.`,
+  NERD:ab=>`Front office known for ${E.V[ab].NERD>.6?'leaning hard on the numbers':E.V[ab].NERD<.35?'old-school instincts':'mixing numbers and gut'}.`,
+  GRIT:ab=>E.V[ab].GRIT>.6?'Blue-collar town. They show up early and stay late.':'Polished scene. Fans dress for the game.',
+  SUN:ab=>E.V[ab].SUN>.6?'Warm-weather baseball most of the year.':'Real seasons. October gets cold.',
+  ROOF:ab=>byAb[ab].roof?'Plays under a roof.':'Open air, rain or shine.'
+};
+function whyLine(p,ab){const q=p.q;const k=q.type==='scale'?q.key:Object.keys(q.opts[p.a].w||{})[0];return k&&FACT[k]?FACT[k](ab):''}
+function score(){return E.score(S)}
 
 let R=null,cardURL=null;
 function results(){
@@ -246,16 +336,24 @@ function results(){
   $('hero').style.background=`linear-gradient(135deg,${t.c1},${t.c1} 55%,${t.c2})`;
   $('stripe').style.background=t.c2;
   $('hero').innerHTML=`<div class="wrap"><div class="row"><div class="crest"><img src="${LOGO[t.ab]}" alt="${t.name} logo"></div><div><div class="kick">Your team is</div><h2>${t.name}</h2><div class="score">${n?top.score.toFixed(1):'--'}<small> / 100 match</small></div></div></div><p class="blurb">${EXTRA[t.ab][0]}</p>
-  <div class="facts"><div><b>${t.ws}</b><span>World Series titles</span></div><div><b>${t.last||'None yet'}</b><span>Last title</span></div><div><b>${t.founded}</b><span>Franchise founded</span></div><div><b>${t.lg} ${t.div}</b><span>${t.park}</span></div></div></div>`;
+  <div class="facts"><div><b>${t.ws}</b><span>World Series titles</span></div><div><b>${t.last||'None yet'}</b><span>Last title</span></div><div><b>${NUM[t.ab][0]}-${162-NUM[t.ab][0]}</b><span>2026 record</span></div><div><b>${t.lg} ${t.div}</b><span>${t.park}</span></div></div></div>`;
   const best=top.parts.slice().sort((a,b)=>b.f-a.f).slice(0,3);
   const ex=EXTRA[t.ab],song=ex[1],mo=ex[2],enc=encodeURIComponent;
   let m='';
   if(song){const url=song[2]||'https://open.spotify.com/search/'+enc((song[0]+' '+song[1]).trim());m+=`<a href="${url}" target="_blank" rel="noopener"><i style="background:#1DB954">&#9654;</i><div><b>${song[0]}</b><span>The song they play${song[1]?' · '+song[1]:''}. Opens Spotify.</span></div></a>`}
   m+=`<a href="https://www.youtube.com/results?search_query=${enc(mo[1])}" target="_blank" rel="noopener"><i style="background:#e62117">&#9654;</i><div><b>${mo[0]}</b><span>The moment fans never shut up about. Opens YouTube.</span></div></a>`;
   $('media').innerHTML=m;
-  const cuts=top.parts.filter(p=>p.q.type==='opt'&&p.f===1&&p.q.opts[p.a].r);
-  $('whyh').textContent=n?(cuts.length?'What you actually picked':'Why them'):'Answer a few questions first';
-  $('why').innerHTML=(cuts.length?cuts.slice(0,5).map(p=>`<div><span class="y">${p.q.tag}</span><b>You said: ${p.q.opts[p.a].t}</b><p>${p.q.opts[p.a].r}</p></div>`).join(''):best.map(p=>`<div><span class="y">${p.q.tag}</span><b>You said: ${answerText(p.q,p.a)}</b><p>${Math.round(p.f*100)}% match</p></div>`).join(''))+(R[1]&&n?`<div><span class="y">Runner-up</span><b>${R[1].t.name}</b><p>${R[1].score.toFixed(1)}, just ${(top.score-R[1].score).toFixed(1)} back. Keep them on speed dial.</p></div>`:'');
+  const cuts=top.parts.filter(p=>p.i>0).sort((a,b)=>b.f-a.f).slice(0,4);
+  $('whyh').textContent=n?'Why you fit':'Answer a few questions first';
+  $('why').innerHTML=cuts.map(p=>`<div><span class="y">${p.q.q}</span><b>${answerText(p.q,p.a)}</b><p>${whyLine(p,t.ab)}</p></div>`).join('')+(R[1]&&n?`<div><span class="y">Runner-up</span><b>${R[1].t.name}</b><p>${R[1].score.toFixed(1)}, ${(top.score-R[1].score).toFixed(1)} back. Keep them on speed dial.</p></div>`:'');
+  const P=PLAYERS[t.ab],riv=HATES[t.ab],foe=riv[0];
+  $('family').innerHTML=`<div class="fam">
+    <div><span class="y">The legend</span><b>${P[0]}</b><p>Frame the jersey.</p></div>
+    <div><span class="y">The guy right now</span><b>${P[1]}</b><p>Who you're paying to watch in 2027.</p></div>
+    <div><span class="y">The kid to watch</span><b>${P[2]}</b><p>${P[3]}. Get on before everybody else does.</p></div>
+    <div><span class="y">Learn to hate</span><b>${PLAYERS[foe][1]}</b><p>Plays for the ${byAb[foe].name}. Boo accordingly.</p></div>
+  </div>
+  <div class="rivals"><span class="y">Your enemies now</span><div>${riv.map(ab=>`<span><img src="${LOGO[ab]}" alt="">${byAb[ab].name}</span>`).join('')}</div></div>`;
   $('rank').innerHTML=R.map((r,i)=>`<div class="r ${i<3?'top':''}"><span class="n">${i+1}</span><img src="${LOGO[r.t.ab]}" alt=""><div><div class="nm">${r.t.name}</div><div class="tr"><i style="width:${r.score}%;background:${i?r.t.c1==='#000000'?r.t.c2:r.t.c1:'var(--clay)'}"></i></div></div><span class="pt">${r.score.toFixed(1)}</span></div>`).join('');
   drawCard(top,best,n);save();
 }
@@ -289,10 +387,10 @@ $('shareBtn').onclick=async()=>{const b=$('cardimg').blob;try{const f=new File([
 $('saveBtn').onclick=()=>{try{const a=document.createElement('a');a.href=cardURL;a.download='my-mlb-team.png';document.body.appendChild(a);a.click();a.remove();$('note').textContent='If nothing downloaded, press and hold the card to save it.'}catch(e){$('note').textContent='Press and hold the card to save it.'}};
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(shareText()+' '+location.href);$('note').textContent='Copied. Go start some beef.'}catch(e){$('note').textContent='Copy was blocked. Here it is: '+shareText()}};
 
-function save(){try{localStorage.setItem('mlbq',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem('mlbq2',JSON.stringify(S))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>S);
-function boot(d){let s=d&&d.ans?d:null;if(!s){try{s=JSON.parse(localStorage.getItem('mlbq'))}catch(e){}}
-  if(s&&Array.isArray(s.ans)&&s.ans.length===Q.length){S=s;if(S.step>=Q.length)results();else if(S.step>=0){show('quiz');renderQ()}}}
+function boot(d){let s=d&&d.ans?d:null;if(!s){try{s=JSON.parse(localStorage.getItem('mlbq2'))}catch(e){}}
+  if(s&&Array.isArray(s.ans)&&s.ans.length===Q.length){if(!Array.isArray(s.pool))s.pool=newPool();S=s;if(S.step>=Q.length)results();else if(S.step>=0){show('quiz');renderQ()}}}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
